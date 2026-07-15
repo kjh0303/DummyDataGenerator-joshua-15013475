@@ -44,10 +44,29 @@ def delete_sample(sample_id: str) -> bool:
 
 
 # ---- 주문(Order) CRUD ---------------------------------------------------
-def create_order(sample_id: str, customer_name: str, quantity: int) -> Order:
+def create_order(
+    sample_id: str,
+    customer_name: str,
+    quantity: int,
+    status: str = "RESERVED",
+    reserved_at: Optional[str] = None,
+    decided_at: Optional[str] = None,
+    released_at: Optional[str] = None,
+) -> Order:
     if not sample_repo.exists(sample_id):
         raise ValueError(f"존재하지 않는 시료ID입니다: {sample_id}")
-    order = Order(order_id="", sample_id=sample_id, customer_name=customer_name, quantity=quantity)
+    kwargs = dict(
+        order_id="",
+        sample_id=sample_id,
+        customer_name=customer_name,
+        quantity=quantity,
+        status=status,
+        decided_at=decided_at,
+        released_at=released_at,
+    )
+    if reserved_at is not None:
+        kwargs["reserved_at"] = reserved_at
+    order = Order(**kwargs)
     return order_repo.create(order)
 
 
@@ -70,18 +89,31 @@ def delete_order(order_id: str) -> bool:
 
 
 # ---- 생산큐(ProductionQueue) CRUD -----------------------------------------
-def create_queue(order_id: str, sample_id: str, target_qty: int, total_production_time: float) -> ProductionQueue:
+def create_queue(
+    order_id: str,
+    sample_id: str,
+    target_qty: int,
+    total_production_time: float,
+    enqueued_at: Optional[str] = None,
+    started_at: Optional[str] = None,
+    finished_at: Optional[str] = None,
+) -> ProductionQueue:
     if not order_repo.exists(order_id):
         raise ValueError(f"존재하지 않는 주문번호입니다: {order_id}")
     if not sample_repo.exists(sample_id):
         raise ValueError(f"존재하지 않는 시료ID입니다: {sample_id}")
-    queue_item = ProductionQueue(
+    kwargs = dict(
         queue_id="",
         order_id=order_id,
         sample_id=sample_id,
         target_qty=target_qty,
         total_production_time=total_production_time,
+        started_at=started_at,
+        finished_at=finished_at,
     )
+    if enqueued_at is not None:
+        kwargs["enqueued_at"] = enqueued_at
+    queue_item = ProductionQueue(**kwargs)
     return queue_repo.create(queue_item)
 
 
